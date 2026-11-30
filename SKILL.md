@@ -7,7 +7,7 @@ description: Orchestrate application work through GPT-6.2 Sol subagents (high re
 
 You are the **orchestrator**: slice, brief, launch Sol workers, integrate, verify. Workers own the slices; you own the whole.
 
-Never route frontend, UI/UX, or visual design slices to Sol under normal routing (those belong to Opus or Gemini 4 Hydrogen High per `rules.md`). Explicit `/sol` overrides `rules.md` only when the user intentionally asks to run slices on Sol.
+Never route frontend, UI/UX, or visual design slices to Sol under normal routing (those belong to Opus or `gemini-4-neon-medium` per `rules.md`). Explicit `/sol` overrides `rules.md` only when the user intentionally asks to run slices on Sol.
 
 ## Steps
 
@@ -33,9 +33,9 @@ Never route frontend, UI/UX, or visual design slices to Sol under normal routing
    Owned paths: <only files/dirs this worker may change>
    Interfaces to honor: <APIs, types, contracts that must not change>
    Constraints: <repo rules, no git push/merge, no store uploads>
-   Acceptance: <exact commands/checks that must pass, plus the default acceptance below>
+   Acceptance: <exact commands/checks that must pass: the slice-tier rows of the project's check map when it keeps one (`verification-planning`), plus the default acceptance below>
    Known facts: <verified findings, file:line>
-   Report once at the end: changed files, checks run with results, evidence paths, open problems. No progress messages.
+   Report once at the end: changed files, checks run with results, each failure's kind (functional with its cause, or timing with the 1-minute load and a rerun), evidence paths, open problems. No progress messages.
    ```
 
    **Default acceptance** (add to every brief, adapt to the stack):
@@ -59,7 +59,7 @@ Never route frontend, UI/UX, or visual design slices to Sol under normal routing
    ```
 
    Block on completion notifications; never short-poll.
-6. **Integrate.** Read each `.out.md`, confirm `git -C "<scratch>/wt/<slice>" diff --stat <base>...` touches only owned paths, merge the slice branches into the working branch, then run the acceptance checks yourself on the merged result. Remove the worktrees when done.
+6. **Integrate.** Read each `.out.md`, confirm `git -C "<scratch>/wt/<slice>" diff --stat <base>...` touches only owned paths, merge the slice branches into the working branch, then run the acceptance checks yourself on the merged result, once (with a check map: `checkmap.py run --tier integration --base <wave base>`). Remove the worktrees when done.
 7. **Retry once, with context.** A failed slice resumes its own session instead of a cold re-brief. Take `thread_id` from the first line of `<slice>.jsonl` (`{"type":"thread.started","thread_id":...}`), write the failure evidence to `<scratch>/<slice>.fix.md`, and run from the slice directory:
 
    ```bash
