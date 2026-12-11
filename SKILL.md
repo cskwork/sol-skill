@@ -1,6 +1,6 @@
 ---
 name: sol
-description: Orchestrate application work through GPT-6.3 Astra Codex workers (high reasoning, default service tier, no Fast), the main worker model since 2026-12-12. Use for /sol, /astra, "use sol", "use astra", or handing build, fix, backend, browser or QA slices to Astra workers. Never use for frontend/UI/visual design under automatic routing.
+description: Orchestrate application work through GPT-6.3 Astra Codex workers (medium reasoning, default service tier, no Fast), with Astra max and Neon xhigh advisors for plans and repeated failures, the main worker model since 2026-12-12. Use for /sol, /astra, "use sol", "use astra", or handing build, fix, backend, browser or QA slices to Astra workers. Never use for frontend/UI/visual design under automatic routing.
 ---
 
 # sol
@@ -13,7 +13,7 @@ The skill keeps the name `sol` for its links and mirror. The worker model is `gp
 
 ## Steps
 
-1. **Native check.** Host already runs `gpt-6.3-astra` at high reasoning (Codex)? Use its own subagents and skip step 5's shell call. Otherwise launch workers with `codex exec`. Never use a Claude/Opus subagent as an Astra stand-in.
+1. **Native check.** Host already runs `gpt-6.3-astra` at medium reasoning (Codex)? Use its own subagents and skip step 5's shell call. Otherwise launch workers with `codex exec`. Never use a Claude/Opus subagent as an Astra stand-in.
 2. **Preflight** (once):
 
    ```bash
@@ -26,7 +26,7 @@ The skill keeps the name `sol` for its links and mirror. The worker model is `gp
 
    First two fail: report `codex login` / install / provider error, stop. Third fails: workers cannot escalate (see Sandbox), so slices that write outside the repo or use system services will fail; brief them around it (`--add-dir`, in-repo output paths) or report it.
 3. **Collect the rules a worker won't see.** Codex loads `AGENTS.md` only from the git root of `-C` down. When the repo sits inside a larger workspace, find the parent `AGENTS.md`/`CLAUDE.md` and project docs that govern it and list them in each brief's `Read first`.
-4. **Slice.** Slices that share no files, state or ordering run in parallel; dependent slices run in sequence. Size each slice to finish well under 2 h. Write one brief per slice to `<scratch>/<slice>.brief.md`:
+4. **Slice.** For non-trivial work, first ask the advisors (below) for a slice plan and merge it with your own. Slices that share no files, state or ordering run in parallel; dependent slices run in sequence. Size each slice to finish well under 2 h. Write one brief per slice to `<scratch>/<slice>.brief.md`:
 
    ```markdown
    Objective: <one outcome>
@@ -55,7 +55,7 @@ The skill keeps the name `sol` for its links and mirror. The worker model is `gp
    Not a git repo: run its slices in sequence with `-C "<repo>"`. Launch each slice as a background task with the host's **maximum** timeout (Claude Code Bash: `timeout: 7200000`); the default (30 min in Claude Code) kills workers mid-build:
 
    ```bash
-   codex exec --json -m gpt-6.3-astra -c model_reasoning_effort=high \
+   codex exec --json -m gpt-6.3-astra -c model_reasoning_effort=medium \
      -s workspace-write --skip-git-repo-check -C "<scratch>/wt/<slice>" \
      -o "<scratch>/<slice>.out.md" - < "<scratch>/<slice>.brief.md" > "<scratch>/<slice>.jsonl"
    ```
@@ -68,7 +68,20 @@ The skill keeps the name `sol` for its links and mirror. The worker model is `gp
    codex exec resume --skip-git-repo-check "<thread_id>" -o "<scratch>/<slice>.out.md" - < "<scratch>/<slice>.fix.md"
    ```
 
-   A second failure is reported, not retried.
+   A second failure goes to the advisors (below), not to a third blind retry. Give their merged advice to one last resume; report the slice if that also fails.
+
+## Advisors
+
+Advisors plan and diagnose; they do not edit files. Use them before a non-trivial slice plan and after a slice fails twice. Write the question, the verified facts and the failure evidence to `<scratch>/<topic>.ask.md`, then run both in parallel as background tasks:
+
+```bash
+codex exec -m gpt-6.3-astra -c model_reasoning_effort=max -s read-only --skip-git-repo-check \
+  -C "<repo>" -o "<scratch>/<topic>.astra.md" - < "<scratch>/<topic>.ask.md"
+cd "<repo>" && agy --model gemini-4-neon-xhigh --print-timeout 30m0s \
+  -p "$(cat "<scratch>/<topic>.ask.md")" > "<scratch>/<topic>.neon.md" < /dev/null
+```
+
+Compare the two answers. Keep what both support or what you can verify; mark the rest as a guess to check first. Missing `agy`: use the Astra answer alone and report it.
 
 ## Sandbox
 
