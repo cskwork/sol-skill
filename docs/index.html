@@ -38,7 +38,7 @@
         <p>Your agent stays the orchestrator. It scopes the work, briefs Astra workers, then integrates their output and runs the checks itself.</p>
         <dl class="runtime">
           <div><dt>Model</dt><dd>GPT-6.3 Astra</dd></div>
-          <div><dt>Reasoning</dt><dd>High</dd></div>
+          <div><dt>Reasoning</dt><dd>Medium (advisors: Astra max, Neon xhigh)</dd></div>
           <div><dt>Service tier</dt><dd>Default (no Fast)</dd></div>
         </dl>
       </div>
@@ -91,13 +91,13 @@ grep -Eq '^approvals_reviewer *= *"auto_review"' ~/.codex/config.toml</code></pr
       <div class="section-intro">
         <h2 id="launch-title">Launch a worker. <br>Keep the boundary.</h2>
         <p>One brief in. One report out. Launch each slice as a background task and wait for completion notifications.</p>
-        <p class="note">Already running <code>gpt-6.3-astra</code> at high reasoning in Codex? Use the host’s own subagents and skip this shell call.</p>
+        <p class="note">Already running <code>gpt-6.3-astra</code> at medium reasoning in Codex? Use the host’s own subagents and skip this shell call.</p>
       </div>
       <div class="section-body">
         <div class="code-block">
           <div class="code-heading"><span>Worker launch · shell</span><button type="button" data-copy="launch-code" aria-label="Copy worker launch command" hidden>Copy</button></div>
           <pre><code id="launch-code">git -C "&lt;repo&gt;" worktree add "&lt;scratch&gt;/wt/&lt;slice&gt;" -b "sol/&lt;slice&gt;"
-codex exec --json -m gpt-6.3-astra -c model_reasoning_effort=high \
+codex exec --json -m gpt-6.3-astra -c model_reasoning_effort=medium \
   -s workspace-write --skip-git-repo-check -C "&lt;scratch&gt;/wt/&lt;slice&gt;" \
   -o "&lt;scratch&gt;/&lt;slice&gt;.out.md" - &lt; "&lt;scratch&gt;/&lt;slice&gt;.brief.md" &gt; "&lt;scratch&gt;/&lt;slice&gt;.jsonl"</code></pre>
           <p class="copy-status" role="status"></p>
@@ -139,7 +139,7 @@ Report once at the end: changed files, checks run with results, evidence paths, 
           <li><h3>Keep the sandbox</h3><p>Keep <code>-s workspace-write</code>. Never use <code>--dangerously-bypass-approvals-and-sandbox</code>.</p></li>
           <li><h3>Keep delivery authorized</h3><p>Workers never commit to <code>main</code>, push, merge, or publish. The orchestrator does that only when authorized.</p></li>
           <li><h3>Use actual Astra workers</h3><p>Never use a Claude/Opus subagent as an Astra stand-in.</p></li>
-          <li><h3>Verify the result yourself</h3><p>Read each <code>.out.md</code>, confirm each worktree's <code>git diff --stat</code> touches only owned paths, merge, then run acceptance checks yourself. A failed slice resumes its own session with the evidence; report a second failure.</p></li>
+          <li><h3>Verify the result yourself</h3><p>Read each <code>.out.md</code>, confirm each worktree's <code>git diff --stat</code> touches only owned paths, merge, then run acceptance checks yourself. A failed slice resumes its own session with the evidence. A second failure goes to the Astra max and Neon xhigh advisors; report a failure after their advice.</p></li>
         </ul>
       </div>
     </section>
