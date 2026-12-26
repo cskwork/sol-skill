@@ -1,6 +1,6 @@
 ---
 name: sol
-description: Orchestrate application work through GPT-6.3 Astra Codex workers (medium reasoning, default service tier, no Fast), with Astra max and Neon xhigh advisors for plans and repeated failures, the main worker model since 2026-12-12. Use for /sol, /astra, "use sol", "use astra", or handing build, fix, backend, browser or QA slices to Astra workers. Never use for frontend/UI/visual design under automatic routing.
+description: "Use /sol, /astra, \"use sol\" or \"use astra\" for Codex builds, fixes, backend, browser or QA work. Default GPT-6.3 Astra medium, default tier, no Fast. GPT-6.2 Sol only by explicit model request. Astra max and Neon xhigh advise on plans and repeated failures. Frontend, UI and visual design require an explicit /sol or /astra request for that work."
 ---
 
 # sol
